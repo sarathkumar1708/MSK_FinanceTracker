@@ -53,6 +53,16 @@ const getMonthKey = (date) => {
   return `${year}-${month}`;
 };
 
+const isExcludedFromExpenseTotals = (transaction) => {
+  const paymentMode = String(
+    transaction.payment_mode ||
+    transaction.paymentMode ||
+    ""
+  ).toLowerCase().replace(/[\s_-]/g, "");
+
+  return ["creditcard", "paylater", "lazypay"].includes(paymentMode);
+};
+
 const formatDate = (date) => {
   if (!date) return "—";
 
@@ -146,7 +156,10 @@ function Dashboard() {
 
           if (transaction.type === "income") {
             totals.income += amount;
-          } else if (transaction.type === "expense") {
+          } else if (
+            transaction.type === "expense" &&
+            !isExcludedFromExpenseTotals(transaction)
+          ) {
             totals.expense += amount;
           }
 
@@ -186,7 +199,12 @@ function Dashboard() {
     // Current month's expense category breakdown.
     const categoryTotals = currentMonthTransactions.reduce(
       (result, transaction) => {
-        if (transaction.type !== "expense") return result;
+        if (
+          transaction.type !== "expense" ||
+          isExcludedFromExpenseTotals(transaction)
+        ) {
+          return result;
+        }
 
         const category = getCategory(transaction);
 
@@ -575,11 +593,11 @@ function Dashboard() {
                     className="cashflow-bar income-bar"
                     style={{
                       height: `${month.income > 0
-                          ? Math.max(
-                            (month.income / maxChartValue) * 100,
-                            2
-                          )
-                          : 0
+                        ? Math.max(
+                          (month.income / maxChartValue) * 100,
+                          2
+                        )
+                        : 0
                         }%`,
                     }}
                     title={`Income: ${formatCurrency(month.income)}`}
@@ -589,11 +607,11 @@ function Dashboard() {
                     className="cashflow-bar expense-bar"
                     style={{
                       height: `${month.expense > 0
-                          ? Math.max(
-                            (month.expense / maxChartValue) * 100,
-                            2
-                          )
-                          : 0
+                        ? Math.max(
+                          (month.expense / maxChartValue) * 100,
+                          2
+                        )
+                        : 0
                         }%`,
                     }}
                     title={`Expenses: ${formatCurrency(month.expense)}`}
@@ -820,8 +838,8 @@ function Dashboard() {
 
                   <div
                     className={`activity-type-icon ${isIncome
-                        ? "activity-income"
-                        : "activity-expense"
+                      ? "activity-income"
+                      : "activity-expense"
                       }`}
                   >
                     {isIncome ? "↙" : "↗"}
@@ -848,8 +866,8 @@ function Dashboard() {
 
                   <strong
                     className={`activity-amount ${isIncome
-                        ? "amount-income"
-                        : "amount-expense"
+                      ? "amount-income"
+                      : "amount-expense"
                       }`}
                   >
                     {isIncome ? "+" : "−"}

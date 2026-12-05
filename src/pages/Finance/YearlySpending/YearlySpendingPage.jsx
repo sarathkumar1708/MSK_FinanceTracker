@@ -19,6 +19,16 @@ function getTransactionAmount(transaction) {
     return (Number(transaction.amount_minor) || 0) / 100;
 }
 
+function isExcludedFromExpenseTotals(transaction) {
+    const paymentMode = String(
+        transaction.payment_mode ||
+        transaction.paymentMode ||
+        ""
+    ).toLowerCase().replace(/[\s_-]/g, "");
+
+    return ["creditcard", "paylater", "lazypay"].includes(paymentMode);
+}
+
 function getYearRange(year) {
     return {
         startDate: `${year}-01-01`,
@@ -97,10 +107,15 @@ function YearlySpendingPage() {
 
                 if (transaction.type === "income") {
                     result.totalIncome += amount;
-                } else if (transaction.type === "expense") {
+
+                } else if (
+                    transaction.type === "expense" &&
+                    !isExcludedFromExpenseTotals(transaction)
+                ) {
                     result.totalExpense += amount;
                 }
 
+                // Include every transaction in the count.
                 result.transactionCount += 1;
 
                 return result;
@@ -156,7 +171,11 @@ function YearlySpendingPage() {
 
             if (transaction.type === "income") {
                 month.income += amount;
-            } else if (transaction.type === "expense") {
+
+            } else if (
+                transaction.type === "expense" &&
+                !isExcludedFromExpenseTotals(transaction)
+            ) {
                 month.expense += amount;
             }
         });

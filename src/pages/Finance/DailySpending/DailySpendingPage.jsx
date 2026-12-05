@@ -117,6 +117,7 @@ function DailySpendingPage() {
     totalBalance,
     paymentModeTotals
   } = useMemo(() => {
+
     const totals = {
       totalIncome: 0,
       totalExpense: 0,
@@ -124,24 +125,37 @@ function DailySpendingPage() {
         Cash: 0,
         Netbanking: 0,
         Upi: 0,
-        CreditCard: 0
+        CreditCard: 0,
+        PayLater: 0
       }
     };
 
     transactions.forEach((transaction) => {
+
       const amount = Number(transaction.amount) || 0;
 
       if (transaction.type === "income") {
+
         totals.totalIncome += amount;
+
       } else if (transaction.type === "expense") {
-        totals.totalExpense += amount;
 
         const paymentMode =
           transaction.paymentMode ||
           transaction.payment_mode;
 
+        // Maintain individual payment mode totals
         if (paymentMode && paymentMode in totals.paymentModeTotals) {
           totals.paymentModeTotals[paymentMode] += amount;
+        }
+
+        // Exclude Credit Card and PayLater
+        // from Total Expense
+        if (
+          paymentMode !== "CreditCard" &&
+          paymentMode !== "PayLater"
+        ) {
+          totals.totalExpense += amount;
         }
       }
     });
@@ -150,6 +164,7 @@ function DailySpendingPage() {
       ...totals,
       totalBalance: totals.totalIncome - totals.totalExpense
     };
+
   }, [transactions]);
 
 
@@ -366,6 +381,13 @@ function DailySpendingPage() {
               <div className="expense-paymode-creditcard">
                 <span>Credit Card</span>
                 <strong>{formatTotal(paymentModeTotals.CreditCard)}</strong>
+              </div>
+
+              <div className="expense-paymode-paylater">
+                <span>PayLater</span>
+                <strong>
+                  {formatTotal(paymentModeTotals.PayLater)}
+                </strong>
               </div>
             </div>
           </div>
