@@ -19,5 +19,6 @@ export const PAYMENT_MODES = [
     { value: "Cash", label: "Cash" },
     { value: "Netbanking", label: "Net Banking" },
     { value: "Upi", label: "UPI" },
-    { value: "CreditCard", label: "Credit Card" }
+    { value: "CreditCard", label: "Credit Card" },
+    { value: "PayLater", label: "PayLater" }
 ];

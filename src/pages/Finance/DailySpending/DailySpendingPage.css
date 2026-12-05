@@ -165,7 +165,7 @@
 
 .paymode-cards {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 15px;
   width: 100%;
   min-width: 0;
@@ -366,6 +366,28 @@
   }
 }
 
+.expense-paymode-paylater {
+  background: linear-gradient(135deg, #f3e8ff, #e9d5ff);
+  border: 1px solid #d8b4fe;
+  color: #6b21a8;
+  padding: 16px 20px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.expense-paymode-paylater span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.expense-paymode-paylater strong {
+  font-size: 19px;
+  font-weight: 700;
+}
+
 /* =========================================
    VERY SMALL MOBILE
 ========================================= */
@@ -403,5 +425,17 @@
 
   .paymode-cards > div:hover {
     transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .paymode-cards {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .paymode-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
